@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Tienda de Almuerzos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #2d3748;
+            font-size: 2em;
+        }
+        
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .admin-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #2d3748;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #fc8181;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .products-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .product-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .product-details {
+            flex-grow: 1;
+        }
+        
+        .product-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .product-info {
+            color: #718096;
+            font-size: 0.9em;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .message.error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #fc8181;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .edit-modal.show {
+            display: flex;
+        }
+        
+        .edit-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .btn-edit {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .payment-buttons {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ Administración de Productos</h1>
+            <a href="/tienda" class="back-link">← Volver a la Tienda</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <!-- Formulario para agregar producto -->
+        <div class="admin-section">
+            <h2 class="section-title">➕ Agregar Nuevo Producto</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="precio">Precio (ej: Gs 66500):</label>
+                    <input type="text" id="precio" name="precio" required>
+                </div>
+                <div class="form-group">
+                    <label for="descripcion">Descripción:</label>
+                    <textarea id="descripcion" name="descripcion" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="imagen">URL de Imagen:</label>
+                    <input type="url" id="imagen" name="imagen" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Agregar Producto</button>
+            </form>
+        </div>
+        
+        <!-- Lista de productos -->
+        <div class="admin-section">
+            <h2 class="section-title">📋 Productos Existentes</h2>
+            <div id="productsList" class="loading">
+                Cargando productos...
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de edición -->
+    <div id="editModal" class="edit-modal">
+        <div class="edit-modal-content">
+            <h2 class="section-title">✏️ Editar Producto</h2>
+            <form id="editProductForm">
+                <input type="hidden" id="edit_id" name="id">
+                <div class="form-group">
+                    <label for="edit_nombre">Nombre:</label>
+                    <input type="text" id="edit_nombre" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit_precio">Precio (ej: Gs 66500):</label>
+                    <input type="text" id="edit_precio" name="precio" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit_descripcion">Descripción:</label>
+                    <textarea id="edit_descripcion" name="descripcion" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit_imagen">URL de Imagen:</label>
+                    <input type="url" id="edit_imagen" name="imagen" required>
+                </div>
+                <div class="payment-buttons" style="margin-top: 20px;">
+                    <button type="button" class="btn-secondary" onclick="cerrarModalEdicion()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let productos = [];
+        let editingId = null;
+        
+        // Cargar productos
+        async function cargarProductos() {
+            try {
+                const response = await fetch('/api/store/productos');
+                const data = await response.json();
+                
+                if (data.success) {
+                    productos = data.productos;
+                    mostrarProductos();
+                } else {
+                    mostrarError('Error al cargar productos');
+                }
+            } catch (error) {
+                mostrarError('Error al cargar productos: ' + error.message);
+            }
+        }
+        
+        // Mostrar productos
+        function mostrarProductos() {
+            const container = document.getElementById('productsList');
+            
+            if (productos.length === 0) {
+                container.innerHTML = '<p>No hay productos disponibles</p>';
+                return;
+            }
+            
+            container.className = 'products-list';
+            container.innerHTML = productos.map(producto => `
+                <div class="product-item">
+                    <div class="product-details">
+                        <div class="product-name">${producto.nombre}</div>
+                        <div class="product-info">
+                            ${producto.precio} | ${producto.descripcion.substring(0, 100)}${producto.descripcion.length > 100 ? '...' : ''}
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn btn-edit btn-small" onclick="editarProducto(${producto.id})">Editar</button>
+                        <button class="btn btn-danger btn-small" onclick="eliminarProducto(${producto.id})">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Agregar producto
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/store/productos', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarMensaje('Producto agregado exitosamente', 'success');
+                    e.target.reset();
+                    cargarProductos();
+                } else {
+                    mostrarMensaje('Error: ' + result.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+            }
+        });
+        
+        // Editar producto
+        async function editarProducto(productoId) {
+            try {
+                const response = await fetch(`/api/store/productos/${productoId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const producto = data.producto;
+                    document.getElementById('edit_id').value = producto.id;
+                    document.getElementById('edit_nombre').value = producto.nombre;
+                    document.getElementById('edit_precio').value = producto.precio;
+                    document.getElementById('edit_descripcion').value = producto.descripcion;
+                    document.getElementById('edit_imagen').value = producto.imagen;
+                    
+                    const modal = document.getElementById('editModal');
+                    modal.classList.add('show');
+                } else {
+                    mostrarMensaje('Error al cargar producto: ' + data.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+            }
+        }
+        
+        // Cerrar modal de edición
+        function cerrarModalEdicion() {
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('show');
+            document.getElementById('editProductForm').reset();
+        }
+        
+        // Actualizar producto
+        document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const productoId = formData.get('id');
+            const data = {
+                nombre: formData.get('nombre'),
+                precio: formData.get('precio'),
+                descripcion: formData.get('descripcion'),
+                imagen: formData.get('imagen')
+            };
+            
+            try {
+                const response = await fetch(`/api/store/productos/${productoId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarMensaje('Producto actualizado exitosamente', 'success');
+                    cerrarModalEdicion();
+                    cargarProductos();
+                } else {
+                    mostrarMensaje('Error: ' + result.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+            }
+        });
+        
+        // Eliminar producto
+        async function eliminarProducto(productoId) {
+            if (!confirm('¿Estás seguro de eliminar este producto?')) return;
+            
+            try {
+                const response = await fetch(`/api/store/productos/${productoId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarMensaje('Producto eliminado exitosamente', 'success');
+                    cargarProductos();
+                } else {
+                    mostrarMensaje('Error: ' + result.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+            }
+        }
+        
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModalEdicion();
+            }
+        });
+        
+        // Mostrar mensaje
+        function mostrarMensaje(texto, tipo) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = texto;
+            msgDiv.className = `message ${tipo} show`;
+            setTimeout(() => {
+                msgDiv.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Inicializar
+        cargarProductos();
+    </script>
+</body>
+</html>
+

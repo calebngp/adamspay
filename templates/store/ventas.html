@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Ventas - Tienda de Almuerzos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #2d3748;
+            font-size: 2em;
+        }
+        
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #2d3748;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #fc8181;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .ventas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .ventas-table th,
+        .ventas-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .ventas-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .ventas-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-pending {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .badge-paid {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .badge-cancelled {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .message.error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #fc8181;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Gestión de Ventas</h1>
+            <a href="/tienda" class="back-link">← Volver a la Tienda</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <!-- Crear Deuda Manual -->
+        <div class="section">
+            <h2 class="section-title">➕ Crear Deuda Manual</h2>
+            <form id="crearDeudaForm">
+                <div class="form-group">
+                    <label for="concepto">Concepto:</label>
+                    <input type="text" id="concepto" name="concepto" required placeholder="Ej: Pedido especial de cliente">
+                </div>
+                <div class="form-group">
+                    <label for="monto">Monto (Gs):</label>
+                    <input type="number" id="monto" name="monto" required min="0" step="1" placeholder="66500">
+                </div>
+                <div class="form-group">
+                    <label for="dias_validez">Días de Validez:</label>
+                    <input type="number" id="dias_validez" name="dias_validez" value="2" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_deuda">ID de Deuda (opcional, se genera automáticamente si está vacío):</label>
+                    <input type="text" id="id_deuda" name="id_deuda" placeholder="Dejar vacío para generar automáticamente">
+                </div>
+                <button type="submit" class="btn btn-primary">Crear Deuda</button>
+            </form>
+        </div>
+        
+        <!-- Ver Estado de Deuda -->
+        <div class="section">
+            <h2 class="section-title">🔍 Ver Estado de Deuda</h2>
+            <div class="form-group">
+                <label for="id_pedido_buscar">ID de Pedido:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="id_pedido_buscar" placeholder="pedido_abc123">
+                    <button class="btn btn-info" onclick="verEstadoDeuda()">Ver Estado</button>
+                </div>
+            </div>
+            <div id="estadoResult" style="display: none; margin-top: 20px; padding: 15px; background: #f7fafc; border-radius: 8px;"></div>
+        </div>
+        
+        <!-- Lista de Ventas -->
+        <div class="section">
+            <h2 class="section-title">📋 Lista de Ventas</h2>
+            <button class="btn btn-primary" onclick="cargarVentas()" style="margin-bottom: 20px;">🔄 Actualizar Lista</button>
+            <div id="ventasContainer" class="loading">
+                Cargando ventas...
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Formatear número
+        function formatearNumero(numero) {
+            return Math.round(numero).toLocaleString('es-PY');
+        }
+        
+        // Mostrar mensaje
+        function mostrarMensaje(texto, tipo) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = texto;
+            msgDiv.className = `message ${tipo} show`;
+            setTimeout(() => {
+                msgDiv.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Crear deuda manual
+        document.getElementById('crearDeudaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            if (!data.id_deuda) {
+                delete data.id_deuda;
+            }
+            
+            try {
+                const response = await fetch('/api/store/ventas/crear-manual', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarMensaje('Deuda creada exitosamente', 'success');
+                    e.target.reset();
+                    cargarVentas();
+                } else {
+                    mostrarMensaje('Error: ' + result.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+            }
+        });
+        
+        // Ver estado de deuda
+        async function verEstadoDeuda() {
+            const idPedido = document.getElementById('id_pedido_buscar').value;
+            if (!idPedido) {
+                alert('Por favor ingresa un ID de pedido');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('estadoResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Consultando...';
+            
+            try {
+                const response = await fetch(`/api/store/ventas/${idPedido}/estado`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const d = data.data;
+                    resultDiv.innerHTML = `
+                        <h3>Estado de Deuda</h3>
+                        <p><strong>ID Pedido:</strong> ${d.id_pedido}</p>
+                        <p><strong>ID Deuda:</strong> ${d.id_deuda}</p>
+                        <p><strong>Estado de Pago:</strong> <span class="badge badge-${d.is_paid ? 'paid' : 'pending'}">${d.pay_status}</span></p>
+                        <p><strong>Estado Objeto:</strong> ${d.obj_status}</p>
+                        <p><strong>Total:</strong> Gs ${formatearNumero(d.venta.total)}</p>
+                        <p><strong>Concepto:</strong> ${d.venta.concepto}</p>
+                        ${d.pay_url ? `<p><strong>Link de Pago:</strong> <a href="${d.pay_url}" target="_blank">${d.pay_url}</a></p>` : ''}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p style="color: #c53030;">Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: #c53030;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Cargar ventas
+        async function cargarVentas() {
+            const container = document.getElementById('ventasContainer');
+            container.className = 'loading';
+            container.innerHTML = 'Cargando ventas...';
+            
+            try {
+                const response = await fetch('/api/store/ventas');
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.ventas.length === 0) {
+                        container.innerHTML = '<p>No hay ventas registradas</p>';
+                        return;
+                    }
+                    
+                    container.className = '';
+                    container.innerHTML = `
+                        <table class="ventas-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Pedido</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Concepto</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.ventas.map(venta => `
+                                    <tr>
+                                        <td>${venta.id_pedido}</td>
+                                        <td>${venta.fecha}</td>
+                                        <td>Gs ${formatearNumero(venta.total)}</td>
+                                        <td><span class="badge badge-${venta.estado_pago}">${venta.estado_pago}</span></td>
+                                        <td>${venta.concepto.substring(0, 50)}${venta.concepto.length > 50 ? '...' : ''}</td>
+                                        <td class="actions">
+                                            <button class="btn btn-info btn-small" onclick="verEstadoDeudaPorId('${venta.id_pedido}')">Ver Estado</button>
+                                            <button class="btn btn-danger btn-small" onclick="eliminarDeuda('${venta.id_pedido}')">Eliminar Deuda</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    container.innerHTML = `<p style="color: #c53030;">Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<p style="color: #c53030;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Ver estado por ID
+        async function verEstadoDeudaPorId(idPedido) {
+            document.getElementById('id_pedido_buscar').value = idPedido;
+            verEstadoDeuda();
+        }
+        
+        // Eliminar deuda
+        async function eliminarDeuda(idPedido) {
+            if (!confirm(`¿Estás seguro de eliminar la deuda del pedido ${idPedido}?`)) return;
+            
+            const eliminarVenta = confirm('¿También deseas eliminar la venta del registro CSV?');
+            
+            try {
+                const response = await fetch(`/api/store/ventas/${idPedido}/eliminar-deuda`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        eliminar_venta: eliminarVenta,
+                        notificar_webhook: 'true'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarMensaje(data.message, 'success');
+                    cargarVentas();
+                } else {
+                    mostrarMensaje('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+            }
+        }
+        
+        // Inicializar
+        cargarVentas();
+    </script>
+</body>
+</html>
+
