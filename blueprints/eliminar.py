@@ -46,3 +46,5 @@ def eliminar_deuda():
             "message": f"Error: {str(e)}"
         }), 500
 
+
+

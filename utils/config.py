@@ -12,3 +12,5 @@ def get_api_config():
         'api_path': os.getenv('API_PATH')
     }
 
+
+

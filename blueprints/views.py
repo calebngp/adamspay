@@ -7,3 +7,5 @@ def index():
     """Página principal con la interfaz"""
     return render_template('index.html')
 
+
+

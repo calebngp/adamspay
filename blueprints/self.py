@@ -41,3 +41,5 @@ def obtener_info_api():
             "message": f"Error: {str(e)}"
         }), 500
 
+
+
