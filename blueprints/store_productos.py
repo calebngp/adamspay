@@ -122,3 +122,5 @@ def eliminar_producto_endpoint(producto_id):
             'message': f'Error: {str(e)}'
         }), 500
 
+
+

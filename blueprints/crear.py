@@ -4,6 +4,7 @@ import json
 import datetime
 import os
 from utils.config import get_api_config
+from utils.debt_store import debt_store
 
 crear_bp = Blueprint('crear', __name__)
 
@@ -55,6 +56,8 @@ def crear_deuda():
         response = json.JSONDecoder().decode(response_data)
         
         if "debt" in response:
+            # Guardar la deuda en el almacenamiento
+            debt_store.update_debt(response["debt"])
             return jsonify({
                 "success": True,
                 "message": "Deuda creada exitosamente",

@@ -186,6 +186,12 @@ def leer_ventas() -> List[Dict]:
     except Exception as e:
         print(f"Error leyendo ventas CSV: {e}")
     
+    # Ordenar por fecha de creación (más recientes primero)
+    # Si no hay fecha_creacion, usar fecha como respaldo
+    ventas.sort(key=lambda x: (
+        x.get('fecha_creacion', '') or x.get('fecha', '')
+    ), reverse=True)
+    
     return ventas
 
 def obtener_venta_por_id_pedido(id_pedido: str) -> Optional[Dict]:

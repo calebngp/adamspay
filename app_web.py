@@ -4,6 +4,9 @@ from blueprints.store_carrito import store_carrito_bp
 from blueprints.store_views import store_views_bp
 from blueprints.store_checkout import store_checkout_bp
 from blueprints.store_ventas import store_ventas_bp
+from blueprints.webhook import webhook_bp
+from utils.ngrok_setup import start_ngrok, stop_ngrok
+import atexit
 
 app = Flask(__name__)
 
@@ -26,7 +29,17 @@ app.register_blueprint(store_carrito_bp)
 app.register_blueprint(store_views_bp)
 app.register_blueprint(store_checkout_bp)
 app.register_blueprint(store_ventas_bp)
+app.register_blueprint(webhook_bp)
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=3001)
+    PORT = 3001
+    
+    # Iniciar ngrok automáticamente (solo en el proceso hijo del reloader)
+    ngrok_tunnel = start_ngrok(PORT)
+    
+    # Registrar función para cerrar ngrok al salir (solo si se creó un túnel)
+    if ngrok_tunnel is not None:
+        atexit.register(stop_ngrok)
+    
+    app.run(debug=True, host='0.0.0.0', port=PORT)
 

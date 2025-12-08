@@ -163,31 +163,6 @@
             margin-bottom: 20px;
         }
         
-        .admin-link, .ventas-link {
-            position: fixed;
-            bottom: 20px;
-            background: #48bb78;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-            transition: transform 0.2s;
-        }
-        
-        .admin-link {
-            right: 20px;
-        }
-        
-        .ventas-link {
-            right: 140px;
-            background: #667eea;
-        }
-        
-        .admin-link:hover, .ventas-link:hover {
-            transform: translateY(-2px);
-        }
     </style>
 </head>
 <body>
@@ -206,9 +181,6 @@
             Cargando productos...
         </div>
     </div>
-    
-    <a href="/tienda/ventas" class="ventas-link">💰 Ventas</a>
-    <a href="/tienda/admin" class="admin-link">⚙️ Admin</a>
     
     <script>
         let productos = [];

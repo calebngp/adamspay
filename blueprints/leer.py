@@ -4,6 +4,7 @@ import json
 import datetime
 import os
 from utils.config import get_api_config
+from utils.debt_store import debt_store
 
 leer_bp = Blueprint('leer', __name__)
 
@@ -26,6 +27,9 @@ def leer_deuda():
         
         if "debt" in response:
             debt = response["debt"]
+            # Guardar la deuda en el almacenamiento
+            debt_store.update_debt(debt)
+            
             pay_url = debt.get("payUrl", "")
             label = debt.get("label", "")
             obj_status = debt.get("objStatus", {}).get("status", "")

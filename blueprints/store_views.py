@@ -23,3 +23,8 @@ def ventas():
     """Página de administración de ventas"""
     return render_template('store/ventas.html')
 
+@store_views_bp.route('/tienda/dashboard')
+def dashboard():
+    """Dashboard unificado de administración (productos y ventas)"""
+    return render_template('store/dashboard.html')
+

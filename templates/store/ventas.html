@@ -335,16 +335,25 @@
                 
                 if (data.success) {
                     const d = data.data;
+                    // Determinar el badge correcto basado en el estado real
+                    const estadoBadge = d.is_paid ? 'paid' : (d.pay_status === 'cancelled' ? 'cancelled' : 'pending');
                     resultDiv.innerHTML = `
                         <h3>Estado de Deuda</h3>
                         <p><strong>ID Pedido:</strong> ${d.id_pedido}</p>
                         <p><strong>ID Deuda:</strong> ${d.id_deuda}</p>
-                        <p><strong>Estado de Pago:</strong> <span class="badge badge-${d.is_paid ? 'paid' : 'pending'}">${d.pay_status}</span></p>
+                        <p><strong>Estado de Pago:</strong> <span class="badge badge-${estadoBadge}">${d.pay_status}</span></p>
                         <p><strong>Estado Objeto:</strong> ${d.obj_status}</p>
                         <p><strong>Total:</strong> Gs ${formatearNumero(d.venta.total)}</p>
                         <p><strong>Concepto:</strong> ${d.venta.concepto}</p>
                         ${d.pay_url ? `<p><strong>Link de Pago:</strong> <a href="${d.pay_url}" target="_blank">${d.pay_url}</a></p>` : ''}
+                        <p style="margin-top: 15px; color: #667eea; font-size: 0.9em;">
+                            <strong>ℹ️ Nota:</strong> El estado se ha sincronizado con AdamsPay. La lista de ventas se actualizará automáticamente.
+                        </p>
                     `;
+                    // Recargar la lista de ventas para mostrar el estado actualizado
+                    setTimeout(() => {
+                        cargarVentas();
+                    }, 500);
                 } else {
                     resultDiv.innerHTML = `<p style="color: #c53030;">Error: ${data.message}</p>`;
                 }
@@ -447,4 +456,6 @@
     </script>
 </body>
 </html>
+
+
 

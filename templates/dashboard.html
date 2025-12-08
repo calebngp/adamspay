@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Deudas - AdamsPay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .status-dot.disconnected {
+            background: #f44336;
+            animation: none;
+        }
+        
+        .debts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .debt-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .debt-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .debt-card.paid {
+            border-left: 5px solid #4caf50;
+        }
+        
+        .debt-card.pending {
+            border-left: 5px solid #ff9800;
+        }
+        
+        .debt-card.canceled,
+        .debt-card.expired,
+        .debt-card.error {
+            border-left: 5px solid #f44336;
+        }
+        
+        .debt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .debt-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .debt-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-paid {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .status-canceled,
+        .status-expired,
+        .status-error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-active {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .debt-info {
+            margin-bottom: 10px;
+        }
+        
+        .debt-label {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        
+        .debt-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .debt-detail-label {
+            color: #777;
+        }
+        
+        .debt-detail-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .debt-amount {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .debt-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+        
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state-text {
+            color: #777;
+            font-size: 1.1em;
+        }
+        
+        .last-update {
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+        
+        .webhook-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .webhook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .webhook-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .webhook-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .stat-card.error {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .notifications-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+        
+        .notification-item.success {
+            border-left-color: #48bb78;
+        }
+        
+        .notification-item.error {
+            border-left-color: #f56565;
+        }
+        
+        .notification-info {
+            flex: 1;
+        }
+        
+        .notification-time {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 5px;
+        }
+        
+        .notification-type {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .notification-message {
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .notification-doc-id {
+            font-size: 0.85em;
+            color: #667eea;
+            margin-top: 5px;
+        }
+        
+        .webhook-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .webhook-status-badge.active {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .webhook-status-badge.inactive {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>💰 Dashboard de Deudas</h1>
+                <p style="color: #777; margin-top: 5px;">Monitoreo en tiempo real de deudas</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="refresh-btn" onclick="loadDebts()">🔄 Actualizar</button>
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">Conectado</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="webhook-section">
+            <div class="webhook-header">
+                <div>
+                    <div class="webhook-title">🔔 Estado del Webhook</div>
+                    <p style="color: #777; margin-top: 5px; font-size: 0.9em;">Monitoreo de notificaciones de AdamsPay</p>
+                </div>
+                <div id="webhookStatusBadge" class="webhook-status-badge inactive">
+                    <span>●</span>
+                    <span>Inactivo</span>
+                </div>
+            </div>
+            
+            <div class="webhook-stats" id="webhookStats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Recibidas</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Exitosas</div>
+                    <div class="stat-value" id="statSuccess">0</div>
+                </div>
+                <div class="stat-card error">
+                    <div class="stat-label">Errores</div>
+                    <div class="stat-value" id="statErrors">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Última Notificación</div>
+                    <div class="stat-value" id="statLastTime" style="font-size: 1.2em;">Nunca</div>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 15px; color: #333; font-size: 1.1em;">Notificaciones Recientes</h3>
+                <div class="notifications-list" id="notificationsList">
+                    <div class="empty-state" style="padding: 20px;">
+                        <div class="empty-state-text">Cargando notificaciones...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="debtsContainer" class="debts-grid">
+            <div class="empty-state">
+                <div class="empty-state-icon">📊</div>
+                <div class="empty-state-text">Cargando deudas...</div>
+            </div>
+        </div>
+        
+        <div class="last-update" id="lastUpdate"></div>
+    </div>
+
+    <script>
+        let autoRefreshInterval;
+        
+        function formatCurrency(amount, currency) {
+            if (currency === 'PYG') {
+                return new Intl.NumberFormat('es-PY', {
+                    style: 'currency',
+                    currency: 'PYG',
+                    minimumFractionDigits: 0
+                }).format(parseInt(amount));
+            } else {
+                return new Intl.NumberFormat('es-US', {
+                    style: 'currency',
+                    currency: currency || 'USD'
+                }).format(parseFloat(amount));
+            }
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                return new Intl.DateTimeFormat('es-ES', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }).format(date);
+            } catch {
+                return dateString;
+            }
+        }
+        
+        function getStatusClass(status) {
+            const statusMap = {
+                'paid': 'paid',
+                'pending': 'pending',
+                'canceled': 'canceled',
+                'expired': 'expired',
+                'error': 'error',
+                'active': 'pending',
+                'success': 'paid'
+            };
+            return statusMap[status] || 'pending';
+        }
+        
+        function getStatusLabel(status) {
+            const labelMap = {
+                'paid': 'Pagada',
+                'pending': 'Pendiente',
+                'canceled': 'Cancelada',
+                'expired': 'Expirada',
+                'error': 'Error',
+                'active': 'Activa',
+                'success': 'Completada'
+            };
+            return labelMap[status] || status;
+        }
+        
+        function renderDebt(debt) {
+            const payStatus = debt.payStatus?.status || 'unknown';
+            const objStatus = debt.objStatus?.status || 'unknown';
+            const statusClass = getStatusClass(payStatus === 'paid' ? 'paid' : objStatus);
+            const amount = debt.amount?.value || '0';
+            const currency = debt.amount?.currency || 'PYG';
+            
+            return `
+                <div class="debt-card ${statusClass}">
+                    <div class="debt-header">
+                        <div class="debt-id">${debt.docId || 'Sin ID'}</div>
+                        <div class="debt-status status-${statusClass}">
+                            ${getStatusLabel(payStatus === 'paid' ? 'paid' : objStatus)}
+                        </div>
+                    </div>
+                    
+                    <div class="debt-label">${debt.label || 'Sin concepto'}</div>
+                    
+                    <div class="debt-amount">${formatCurrency(amount, currency)}</div>
+                    
+                    <div class="debt-info">
+                        <div class="debt-detail">
+                            <span class="debt-detail-label">Estado de pago:</span>
+                            <span class="debt-detail-value">${getStatusLabel(payStatus)}</span>
+                        </div>
+                        <div class="debt-detail">
+                            <span class="debt-detail-label">Estado de deuda:</span>
+                            <span class="debt-detail-value">${getStatusLabel(objStatus)}</span>
+                        </div>
+                        ${debt.payStatus?.time ? `
+                        <div class="debt-detail">
+                            <span class="debt-detail-label">Fecha de pago:</span>
+                            <span class="debt-detail-value">${formatDate(debt.payStatus.time)}</span>
+                        </div>
+                        ` : ''}
+                        ${debt.validPeriod?.start ? `
+                        <div class="debt-detail">
+                            <span class="debt-detail-label">Válida desde:</span>
+                            <span class="debt-detail-value">${formatDate(debt.validPeriod.start)}</span>
+                        </div>
+                        ` : ''}
+                        ${debt.validPeriod?.end ? `
+                        <div class="debt-detail">
+                            <span class="debt-detail-label">Válida hasta:</span>
+                            <span class="debt-detail-value">${formatDate(debt.validPeriod.end)}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    ${debt.payUrl ? `
+                    <div class="debt-actions">
+                        <a href="${debt.payUrl}" target="_blank" class="btn btn-primary">Ver Pago</a>
+                        <button class="btn btn-secondary" onclick="refreshDebt('${debt.docId}')">Actualizar</button>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        function loadDebts() {
+            fetch('/api/dashboard/debts')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('debtsContainer');
+                    const statusDot = document.getElementById('statusDot');
+                    const statusText = document.getElementById('statusText');
+                    
+                    statusDot.classList.remove('disconnected');
+                    statusText.textContent = 'Conectado';
+                    
+                    if (data.success && data.data && data.data.length > 0) {
+                        container.innerHTML = data.data.map(debt => renderDebt(debt)).join('');
+                    } else {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <div class="empty-state-text">No hay deudas registradas aún</div>
+                                <p style="color: #999; margin-top: 10px;">Las deudas aparecerán aquí cuando se creen o se reciban notificaciones del webhook</p>
+                            </div>
+                        `;
+                    }
+                    
+                    document.getElementById('lastUpdate').textContent = 
+                        `Última actualización: ${new Date().toLocaleTimeString('es-ES')}`;
+                })
+                .catch(error => {
+                    console.error('Error al cargar deudas:', error);
+                    const statusDot = document.getElementById('statusDot');
+                    const statusText = document.getElementById('statusText');
+                    statusDot.classList.add('disconnected');
+                    statusText.textContent = 'Desconectado';
+                });
+        }
+        
+        function refreshDebt(docId) {
+            fetch(`/api/dashboard/debt/${docId}?update=true`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        loadDebts();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al actualizar deuda:', error);
+                });
+        }
+        
+        function formatTimeAgo(dateString) {
+            if (!dateString) return 'Nunca';
+            try {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                const diffDays = Math.floor(diffMs / 86400000);
+                
+                if (diffMins < 1) return 'Hace un momento';
+                if (diffMins < 60) return `Hace ${diffMins} min`;
+                if (diffHours < 24) return `Hace ${diffHours} h`;
+                if (diffDays < 7) return `Hace ${diffDays} días`;
+                return formatDate(dateString);
+            } catch {
+                return dateString;
+            }
+        }
+        
+        function loadWebhookStatus() {
+            fetch('/api/dashboard/webhook/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const stats = data.stats;
+                        const notifications = data.recent_notifications || [];
+                        
+                        // Actualizar estadísticas
+                        document.getElementById('statTotal').textContent = stats.total_received || 0;
+                        document.getElementById('statSuccess').textContent = stats.total_success || 0;
+                        document.getElementById('statErrors').textContent = stats.total_errors || 0;
+                        document.getElementById('statLastTime').textContent = formatTimeAgo(stats.last_notification_time);
+                        
+                        // Actualizar badge de estado
+                        const badge = document.getElementById('webhookStatusBadge');
+                        if (stats.is_active) {
+                            badge.className = 'webhook-status-badge active';
+                            badge.innerHTML = '<span>●</span><span>Activo</span>';
+                        } else {
+                            badge.className = 'webhook-status-badge inactive';
+                            badge.innerHTML = '<span>●</span><span>Inactivo</span>';
+                        }
+                        
+                        // Mostrar notificaciones
+                        const notificationsList = document.getElementById('notificationsList');
+                        if (notifications.length === 0) {
+                            notificationsList.innerHTML = `
+                                <div class="empty-state" style="padding: 20px;">
+                                    <div class="empty-state-text">No hay notificaciones aún</div>
+                                    <p style="color: #999; margin-top: 10px; font-size: 0.9em;">Las notificaciones aparecerán aquí cuando se reciban webhooks</p>
+                                </div>
+                            `;
+                        } else {
+                            notificationsList.innerHTML = notifications.map(notif => {
+                                const statusClass = notif.status === 'success' ? 'success' : 'error';
+                                const eventTypeLabel = notif.event_type === 'debtStatus' ? 'Estado de Deuda' : 
+                                                      notif.event_type === 'error' ? 'Error' : 
+                                                      notif.event_type || 'Desconocido';
+                                
+                                return `
+                                    <div class="notification-item ${statusClass}">
+                                        <div class="notification-info">
+                                            <div class="notification-type">${eventTypeLabel}</div>
+                                            <div class="notification-message">${notif.message || 'Notificación recibida'}</div>
+                                            ${notif.doc_id ? `<div class="notification-doc-id">ID: ${notif.doc_id}</div>` : ''}
+                                            <div class="notification-time">${formatDate(notif.timestamp)} (${formatTimeAgo(notif.timestamp)})</div>
+                                        </div>
+                                        <div style="font-size: 1.5em;">
+                                            ${notif.status === 'success' ? '✅' : '❌'}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al cargar estado del webhook:', error);
+                });
+        }
+        
+        // Conectar a Server-Sent Events para actualizaciones en tiempo real
+        function connectEventStream() {
+            const eventSource = new EventSource('/api/dashboard/events');
+            
+            eventSource.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    
+                    // Ignorar pings
+                    if (data.type === 'ping' || data.type === 'connected') {
+                        return;
+                    }
+                    
+                    // Actualizar cuando se recibe un webhook o se actualiza una deuda
+                    if (data.type === 'webhook_received' || data.type === 'debt_updated') {
+                        console.log('Evento recibido:', data);
+                        // Actualizar deudas y estado del webhook inmediatamente
+                        loadDebts();
+                        loadWebhookStatus();
+                    }
+                } catch (error) {
+                    console.error('Error al procesar evento SSE:', error);
+                }
+            };
+            
+            eventSource.onerror = function(error) {
+                console.error('Error en conexión SSE:', error);
+                // Intentar reconectar después de 5 segundos
+                setTimeout(() => {
+                    if (eventSource.readyState === EventSource.CLOSED) {
+                        connectEventStream();
+                    }
+                }, 5000);
+            };
+            
+            return eventSource;
+        }
+        
+        // Cargar deudas al iniciar
+        loadDebts();
+        loadWebhookStatus();
+        
+        // Conectar a eventos en tiempo real
+        const eventSource = connectEventStream();
+        
+        // Auto-refresh cada 30 segundos como respaldo (menos frecuente ya que SSE actualiza en tiempo real)
+        autoRefreshInterval = setInterval(() => {
+            loadDebts();
+            loadWebhookStatus();
+        }, 30000);
+        
+        // Limpiar intervalo y cerrar SSE al salir
+        window.addEventListener('beforeunload', () => {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            if (eventSource) {
+                eventSource.close();
+            }
+        });
+    </script>
+</body>
+</html>
+

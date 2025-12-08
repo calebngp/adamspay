@@ -78,12 +78,40 @@ def ver_estado_deuda(id_pedido):
             obj_status = debt.get("objStatus", {}).get("status", "")
             is_paid = pay_status == "paid"
             
-            # Actualizar estado en CSV si cambió
+            # Determinar el estado a actualizar en el CSV basado en payStatus y objStatus
+            # (misma lógica que en el webhook para mantener consistencia)
+            estado_csv = None
+            if pay_status == 'paid':
+                estado_csv = 'paid'
+            elif pay_status == 'reversed':
+                estado_csv = 'reversed'
+            elif pay_status == 'refunded':
+                estado_csv = 'refunded'
+            elif pay_status == 'pending':
+                # Si el pago está pendiente, verificar el estado del objeto
+                if obj_status == 'canceled':
+                    estado_csv = 'cancelled'
+                elif obj_status == 'expired':
+                    estado_csv = 'expired'
+                elif obj_status == 'error':
+                    estado_csv = 'error'
+                else:
+                    estado_csv = 'pending'
+            else:
+                # Para cualquier otro estado, usar el objStatus como respaldo
+                if obj_status == 'canceled':
+                    estado_csv = 'cancelled'
+                elif obj_status == 'expired':
+                    estado_csv = 'expired'
+                elif obj_status == 'error':
+                    estado_csv = 'error'
+                else:
+                    estado_csv = pay_status if pay_status else 'pending'
+            
+            # Actualizar estado en CSV si cambió (siempre sincronizar con el estado real)
             estado_anterior = venta['estado_pago']
-            if is_paid and estado_anterior != 'paid':
-                actualizar_estado_venta(id_pedido, 'paid')
-            elif not is_paid and pay_status == 'cancelled':
-                actualizar_estado_venta(id_pedido, 'cancelled')
+            if estado_csv and estado_csv != estado_anterior:
+                actualizar_estado_venta(id_pedido, estado_csv)
             
             return jsonify({
                 "success": True,
