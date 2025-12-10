@@ -3,14 +3,23 @@ import os
 import json
 from typing import List, Dict, Optional
 
-CSV_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'productos.csv')
-VENTAS_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'ventas.csv')
+# En Vercel, usar /tmp porque el sistema de archivos es de solo lectura
+# Nota: Los datos en /tmp se perderán entre invocaciones en Vercel
+IS_VERCEL = os.environ.get('VERCEL') == '1'
+
+if IS_VERCEL:
+    DATA_DIR = '/tmp/data'
+    CSV_FILE = os.path.join(DATA_DIR, 'productos.csv')
+    VENTAS_FILE = os.path.join(DATA_DIR, 'ventas.csv')
+else:
+    CSV_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'productos.csv')
+    VENTAS_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'ventas.csv')
 
 def ensure_data_dir():
     """Asegura que el directorio data existe"""
     data_dir = os.path.dirname(CSV_FILE)
     if not os.path.exists(data_dir):
-        os.makedirs(data_dir)
+        os.makedirs(data_dir, exist_ok=True)
 
 def leer_productos() -> List[Dict]:
     """Lee todos los productos del CSV"""
